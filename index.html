@@ -1,0 +1,696 @@
+<!DOCTYPE html><html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lolia | متجر ملابس نسائية</title>
+  <style>
+    :root{
+      --bg:#0f0f12; --card:#17171c; --muted:#9aa0aa; --text:#f5f7fb; --brand:#e91e63; --brand-2:#9c27b0;
+      --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --line:#26262e;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(120deg, #0e0e11, #121218);color:var(--text);font-family:"Tajawal", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", sans-serif}
+    a{color:inherit;text-decoration:none}
+    .container{width: min(1200px, 94vw); margin:0 auto}
+    header{position:sticky;top:0;z-index:50;background:rgba(18,18,24,.7);backdrop-filter: blur(10px);border-bottom:1px solid var(--line)}
+    .nav{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:14px 0}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:38px;height:38px;border-radius:12px;background: conic-gradient(from 200deg, var(--brand), var(--brand-2)); display:grid;place-items:center;font-weight:800}
+    .brand h1{margin:0;font-size:1.25rem;letter-spacing:.5px}
+    .nav-actions{display:flex;align-items:center;gap:8px}
+    .btn{appearance:none;border:0;padding:10px 14px;border-radius:14px;background:#1f1f27;color:var(--text);cursor:pointer;transition:.2s;border:1px solid var(--line)}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+    .btn.primary{background:linear-gradient(135deg, var(--brand), var(--brand-2));border:0}
+    .btn.ghost{background:transparent}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:.9rem}.grid{display:grid;grid-template-columns: repeat(12, 1fr); gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+
+.hero{padding:28px 0}
+.hero .banner{display:grid;grid-template-columns: 1.15fr .85fr; gap:16px}
+@media(max-width:900px){.hero .banner{grid-template-columns:1fr}}
+
+.panel{padding:18px}
+
+.searchbar{display:flex;gap:10px;align-items:center}
+input, select, textarea{width:100%;background:#111117;border:1px solid var(--line);color:var(--text);padding:12px 14px;border-radius:14px;outline:none}
+input::placeholder, textarea::placeholder{color:#7d8390}
+
+.catalog{grid-column:span 9}
+.filters{grid-column:span 3}
+@media(max-width:1000px){.catalog{grid-column:span 12}.filters{grid-column:span 12}}
+
+.cards{display:grid;grid-template-columns: repeat( auto-fill, minmax(210px, 1fr)); gap:14px}
+.product-card{overflow:hidden;display:flex;flex-direction:column}
+.product-thumb{position:relative;aspect-ratio: 4/5;overflow:hidden;border-bottom:1px solid var(--line)}
+.product-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition: transform .35s ease}
+.product-card:hover .product-thumb img{transform: scale(1.06)}
+.product-body{padding:12px 14px;display:grid;gap:8px}
+.price{font-weight:700}
+.muted{color:var(--muted)}
+
+.footer{padding:40px 0 60px;color:#b1b5bf}
+
+/* Drawer / Modal */
+.overlay{position:fixed;inset:0;background:rgba(6,6,10,.6);backdrop-filter: blur(6px);display:none;align-items:center;justify-content:center;z-index:70}
+.overlay.show{display:flex}
+.modal{width:min(820px, 92vw);max-height:86vh;overflow:auto}
+.drawer{position:fixed;inset:0;display:none}
+.drawer.show{display:block}
+.drawer-panel{position:absolute;inset-block:0;left:0;width:min(460px, 92vw);background:var(--card);border-right:1px solid var(--line);padding:16px;overflow:auto}
+
+.pill{padding:6px 10px;border-radius:999px;background:#1f1f27;border:1px solid var(--line);font-size:.9rem}
+
+/* Tables */
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:right}
+th{color:#c3c7d1;font-weight:600}
+
+/* Status */
+.s-new{color:white;background:linear-gradient(135deg, var(--brand), var(--brand-2))}
+.s-proc{background:#2b2b34;color:#f5f5f5;border:1px dashed #484852}
+.s-done{background:#102415;color:#9be7b0;border:1px solid #193a24}
+.s-cancel{background:#2a1010;color:#ffb3b3;border:1px solid #512020}
+
+.hidden{display:none !important}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">𖣘</div>
+        <h1>Lolia — متجر ملابس نسائية</h1>
+        <span class="chip">الدينار الجزائري DZD</span>
+      </div>
+      <div class="nav-actions">
+        <button id="btnCart" class="btn">🛒 السلة (<span id="cartCount">0</span>)</button>
+        <button id="btnAdmin" class="btn ghost">لوحة الإدارة</button>
+        <a href="#catalog" class="btn primary">تسوّق الآن</a>
+      </div>
+    </div>
+  </header>  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="banner">
+        <div class="card panel" style="background: radial-gradient(1200px 400px at 0% 0%, rgba(233,30,99,.18), transparent 60%), var(--card)">
+          <h2 style="margin:0 0 8px">أهلاً بك في <span style="color:var(--brand)">Lolia</span> ✨</h2>
+          <p class="muted" style="margin:0 0 18px">موديلات نسائية: جلابيات، قفاطين، فساتين، توبات… شحن داخل الجزائر والدفع عند الاستلام.</p>
+          <div class="searchbar">
+            <input id="searchInput" placeholder="ابحث عن منتج، لون، مقاس…" />
+            <select id="sortSelect" style="max-width:210px">
+              <option value="recent">الأحدث</option>
+              <option value="priceAsc">السعر: من الأرخص</option>
+              <option value="priceDesc">السعر: من الأغلى</option>
+              <option value="alpha">أبجديًا</option>
+            </select>
+            <button id="clearSearch" class="btn">مسح</button>
+          </div>
+        </div>
+        <div class="card panel">
+          <h3 style="margin-top:0">فئات سريعة</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <button class="pill" onclick="applyQuickFilter('جلابية')">جلابيات</button>
+            <button class="pill" onclick="applyQuickFilter('قفطان')">قفاطين</button>
+            <button class="pill" onclick="applyQuickFilter('فستان')">فساتين</button>
+            <button class="pill" onclick="applyQuickFilter('حجاب')">طرح/حجابات</button>
+            <button class="pill" onclick="applyQuickFilter('عباية')">عبايات</button>
+            <button class="pill" onclick="applyQuickFilter('تيشيرت')">توبات/تيشيرت</button>
+          </div>
+          <p class="muted" style="margin:12px 0 0">اضغط على أي فئة لتصفية المنتجات.</p>
+        </div>
+      </div>
+    </section><!-- CONTENT -->
+<section id="catalog" class="grid">
+  <aside class="filters card panel">
+    <h3 style="margin-top:0">تصفية</h3>
+    <label>الفئة</label>
+    <select id="filterCategory"></select>
+    <div style="height:10px"></div>
+    <label>المقاس</label>
+    <select id="filterSize"></select>
+    <div style="height:10px"></div>
+    <label>اللون</label>
+    <input id="filterColor" placeholder="مثلاً: أسود، بيج" />
+    <div style="height:14px"></div>
+    <button class="btn" onclick="resetFilters()">إعادة ضبط</button>
+  </aside>
+
+  <section class="catalog">
+    <div class="cards" id="productGrid"></div>
+  </section>
+</section>
+
+<!-- ADMIN PANEL -->
+<section id="adminPanel" class="card panel hidden" style="margin:20px 0">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <h3 style="margin:0">لوحة الإدارة — Lolia</h3>
+    <div>
+      <button id="adminTabProducts" class="btn">المنتجات</button>
+      <button id="adminTabAdd" class="btn primary">إضافة منتج</button>
+      <button id="adminTabOrders" class="btn">الطلبات</button>
+      <button id="btnLogout" class="btn ghost">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <!-- ADD PRODUCT -->
+  <div id="adminAdd" style="margin-top:14px">
+    <div class="grid">
+      <div class="card panel" style="grid-column: span 7">
+        <h4 style="margin-top:0">بيانات المنتج</h4>
+        <div class="grid" style="grid-template-columns: repeat(2, 1fr); gap:12px">
+          <div>
+            <label>الاسم</label>
+            <input id="pName" placeholder="مثال: جلابية مغربي فخم" />
+          </div>
+          <div>
+            <label>السعر (دج)</label>
+            <input id="pPrice" type="number" min="0" placeholder="مثال: 6500" />
+          </div>
+          <div>
+            <label>الفئة</label>
+            <input id="pCategory" placeholder="جلابية / قفطان / فستان…" />
+          </div>
+          <div>
+            <label>الألوان (افصل بفاصلة)</label>
+            <input id="pColors" placeholder="أسود, بيج, خمري" />
+          </div>
+          <div style="grid-column: span 2">
+            <label>المقاسات المتاحة</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <label class="pill"><input type="checkbox" class="sizeOpt" value="S"/> S</label>
+              <label class="pill"><input type="checkbox" class="sizeOpt" value="M"/> M</label>
+              <label class="pill"><input type="checkbox" class="sizeOpt" value="L"/> L</label>
+              <label class="pill"><input type="checkbox" class="sizeOpt" value="XL"/> XL</label>
+              <label class="pill"><input type="checkbox" class="sizeOpt" value="XXL"/> XXL</label>
+            </div>
+          </div>
+          <div style="grid-column: span 2">
+            <label>الوصف</label>
+            <textarea id="pDesc" rows="3" placeholder="تفاصيل القماش والمقاس والعناية…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="card panel" style="grid-column: span 5">
+        <h4 style="margin-top:0">صور المنتج</h4>
+        <input id="pImage" type="file" accept="image/*" />
+        <div id="pPreview" class="card" style="margin-top:10px;aspect-ratio:4/5;overflow:hidden;background:#0c0c12;border:1px dashed #363642;display:grid;place-items:center;color:#7d8390">لا توجد صورة</div>
+        <button class="btn primary" style="margin-top:12px" onclick="saveProduct()">حفظ المنتج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS LIST -->
+  <div id="adminProducts" class="hidden" style="margin-top:14px">
+    <h4 style="margin-top:0">كل المنتجات</h4>
+    <div id="adminProductsTable"></div>
+  </div>
+
+  <!-- ORDERS -->
+  <div id="adminOrders" class="hidden" style="margin-top:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h4 style="margin:0">قائمة الطلبات</h4>
+      <div>
+        <button class="btn" onclick="exportOrdersCSV()">تصدير CSV</button>
+        <button class="btn" onclick="clearOrdersConfirm()">حذف كل الطلبات</button>
+      </div>
+    </div>
+    <div id="ordersTable" style="margin-top:10px"></div>
+  </div>
+</section>
+
+  </main>  <footer class="container footer">
+    <div class="grid">
+      <div class="card panel" style="grid-column: span 7">
+        <h3 style="margin-top:0">عن Lolia</h3>
+        <p class="muted">متجر جزائري للملابس النسائية. جودة مضمونة، خدمة عملاء عبر واتساب، والدفع عند الاستلام.</p>
+      </div>
+      <div class="card panel" style="grid-column: span 5">
+        <h3 style="margin-top:0">تواصل</h3>
+        <p class="muted">واتساب: 0550 000 000 — إنستغرام: @lolia</p>
+      </div>
+    </div>
+  </footer>  <!-- PRODUCT MODAL -->  <div id="productModal" class="overlay">
+    <div class="modal card panel">
+      <div style="display:grid;grid-template-columns: 1.1fr .9fr; gap:14px">
+        <div>
+          <div style="aspect-ratio:4/5;overflow:hidden;border-radius:14px;border:1px solid var(--line)">
+            <img id="mImg" alt="" style="width:100%;height:100%;object-fit:cover" />
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <h3 id="mName" style="margin:0"></h3>
+            <button class="btn" onclick="closeModal()">إغلاق ✕</button>
+          </div>
+          <p class="price" id="mPrice" style="margin:4px 0 10px"></p>
+          <p class="muted" id="mDesc"></p>
+          <div style="margin:10px 0">
+            <label>اختر المقاس</label>
+            <select id="mSize"></select>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn primary" id="mAddToCart">أضف للسلة</button>
+            <button class="btn" onclick="openCart()">عرض السلة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>  <!-- CART DRAWER -->  <div id="cartDrawer" class="drawer" onclick="closeCart(event)">
+    <div class="drawer-panel card" onclick="event.stopPropagation()">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <h3 style="margin:0">سلة المشتريات</h3>
+        <button class="btn" onclick="closeCart()">✕</button>
+      </div>
+      <div id="cartItems" style="margin-top:10px"></div>
+      <div id="cartEmpty" class="muted" style="margin-top:10px">السلة فارغة.</div>
+      <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><b>الإجمالي:</b> <span id="cartTotal">0 دج</span></div>
+        <button class="btn primary" style="margin-top:10px;width:100%" onclick="goCheckout()">إتمام الطلب</button>
+      </div>
+    </div>
+  </div>  <!-- CHECKOUT OVERLAY -->  <div id="checkout" class="overlay">
+    <div class="modal card panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <h3 style="margin:0">إتمام الطلب</h3>
+        <button class="btn" onclick="closeCheckout()">✕</button>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <div class="card panel" style="grid-column: span 6">
+          <h4 style="margin-top:0">بيانات العميل</h4>
+          <div class="grid" style="grid-template-columns: repeat(2,1fr); gap:10px">
+            <input id="cName" placeholder="الاسم الكامل" />
+            <input id="cPhone" placeholder="رقم الهاتف" />
+            <input id="cCity" placeholder="الولاية/المدينة" />
+            <input id="cAddress" placeholder="العنوان" />
+            <textarea id="cNotes" rows="2" placeholder="ملاحظات اختيارية"></textarea>
+            <select id="cPayment">
+              <option value="COD">الدفع عند الاستلام</option>
+              <option value="CCP">CCP/بنك (بعد تأكيد الطلب)</option>
+            </select>
+          </div>
+        </div>
+        <div class="card panel" style="grid-column: span 6">
+          <h4 style="margin-top:0">ملخص السلة</h4>
+          <div id="chkList"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+            <b>الإجمالي</b>
+            <span id="chkTotal">0 دج</span>
+          </div>
+          <button class="btn primary" style="margin-top:10px;width:100%" onclick="placeOrder()">تأكيد الطلب</button>
+        </div>
+      </div>
+    </div>
+  </div>  <script>
+    // ---------- Storage Helpers ----------
+    const KEYS = {
+      products: 'lolia_products',
+      orders: 'lolia_orders',
+      adminAuthed: 'lolia_admin_authed',
+    };
+    const dinar = v => new Intl.NumberFormat('ar-DZ').format(v) + ' دج';
+
+    const get = (k, def) => {
+      try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def }
+    }
+    const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    // ---------- Seed Data (runs once) ----------
+    (function seed(){
+      if(!get(KEYS.products)){
+        const sample = [
+          {id: crypto.randomUUID(), name:'جلابية مخمل مطرزة', price:6500, cat:'جلابية', desc:'قماش مخمل ناعم مع تطريز يدوي، مريحة للمناسبات.', sizes:['M','L','XL'], colors:['أسود','خمري'], img:'https://images.unsplash.com/photo-1603252109303-2751441dd157?q=80&w=1080&auto=format&fit=crop'},
+          {id: crypto.randomUUID(), name:'قفطان مغربي راقٍ', price:9800, cat:'قفطان', desc:'تصميم ملكي بخيوط ذهبية. مناسب للأعراس.', sizes:['S','M','L'], colors:['بيج','ذهبي'], img:'https://images.unsplash.com/photo-1549576490-b0b4831ef60a?q=80&w=1080&auto=format&fit=crop'},
+          {id: crypto.randomUUID(), name:'فستان صيفي بسيط', price:4200, cat:'فستان', desc:'قماش قطن خفيف مناسب للصيف.', sizes:['S','M','L','XL'], colors:['أبيض','وردي'], img:'https://images.unsplash.com/photo-1520975922284-7b6832a96e8f?q=80&w=1080&auto=format&fit=crop'},
+        ];
+        set(KEYS.products, sample);
+      }
+      if(!get(KEYS.orders)) set(KEYS.orders, []);
+    })();
+
+    // ---------- State ----------
+    let PRODUCTS = get(KEYS.products, []);
+    let ORDERS = get(KEYS.orders, []);
+    let CART = [];
+    let ACTIVE_PRODUCT = null;
+
+    // ---------- DOM ----------
+    const grid = document.getElementById('productGrid');
+    const cartCount = document.getElementById('cartCount');
+    const filterCategory = document.getElementById('filterCategory');
+    const filterSize = document.getElementById('filterSize');
+    const filterColor = document.getElementById('filterColor');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+
+    function unique(arr){ return Array.from(new Set(arr)); }
+
+    function refreshFilters(){
+      const cats = unique(PRODUCTS.map(p=>p.cat).filter(Boolean));
+      filterCategory.innerHTML = '<option value="">الكل</option>' + cats.map(c=>`<option>${c}</option>`).join('');
+      const sizes = unique(PRODUCTS.flatMap(p=>p.sizes||[]));
+      filterSize.innerHTML = '<option value="">الكل</option>' + sizes.map(s=>`<option>${s}</option>`).join('');
+    }
+
+    function renderCatalog(){
+      const q = (searchInput.value||'').trim().toLowerCase();
+      let list = PRODUCTS.filter(p=>{
+        const byCat = !filterCategory.value || p.cat===filterCategory.value;
+        const bySize = !filterSize.value || (p.sizes||[]).includes(filterSize.value);
+        const byColor = !filterColor.value || (p.colors||[]).some(c=>c.includes(filterColor.value));
+        const bySearch = !q || [p.name,p.cat,p.desc,(p.colors||[]).join(' ')].join(' ').toLowerCase().includes(q);
+        return byCat && bySize && byColor && bySearch;
+      });
+
+      switch(sortSelect.value){
+        case 'priceAsc': list.sort((a,b)=>a.price-b.price);break;
+        case 'priceDesc': list.sort((a,b)=>b.price-a.price);break;
+        case 'alpha': list.sort((a,b)=>a.name.localeCompare(b.name));break;
+        default: list = list; // recent = original order
+      }
+
+      grid.innerHTML = list.map(p=>`
+        <article class="product-card card">
+          <div class="product-thumb">
+            <img src="${p.img}" alt="${p.name}" />
+          </div>
+          <div class="product-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <b>${p.name}</b>
+              <span class="pill">${p.cat||'—'}</span>
+            </div>
+            <div class="muted">ألوان: ${(p.colors||[]).join('، ')||'—'}</div>
+            <div class="muted">مقاسات: ${(p.sizes||[]).join('، ')||'—'}</div>
+            <div class="price">${dinar(p.price)}</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn primary" onclick='openProduct("${p.id}")'>عرض</button>
+              <button class="btn" onclick='quickAdd("${p.id}")'>أضف للسلة</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function applyQuickFilter(cat){ filterCategory.value = cat; renderCatalog(); }
+    function resetFilters(){ filterCategory.value=''; filterSize.value=''; filterColor.value=''; searchInput.value=''; sortSelect.value='recent'; renderCatalog(); }
+
+    // ---------- Product Modal ----------
+    const modal = document.getElementById('productModal');
+    const mImg = document.getElementById('mImg');
+    const mName = document.getElementById('mName');
+    const mPrice = document.getElementById('mPrice');
+    const mDesc = document.getElementById('mDesc');
+    const mSize = document.getElementById('mSize');
+    const mAddToCart = document.getElementById('mAddToCart');
+
+    function openProduct(id){
+      const p = PRODUCTS.find(p=>p.id===id); if(!p) return;
+      ACTIVE_PRODUCT = p;
+      mImg.src = p.img; mName.textContent = p.name; mPrice.textContent = dinar(p.price); mDesc.textContent = p.desc||'';
+      mSize.innerHTML = (p.sizes||[]).map(s=>`<option>${s}</option>`).join('');
+      mAddToCart.onclick = ()=>{ addToCart(p.id, mSize.value); };
+      modal.classList.add('show');
+    }
+    function closeModal(){ modal.classList.remove('show'); }
+
+    // ---------- Cart ----------
+    const drawer = document.getElementById('cartDrawer');
+    const cartItems = document.getElementById('cartItems');
+    const cartEmpty = document.getElementById('cartEmpty');
+    const cartTotal = document.getElementById('cartTotal');
+
+    function openCart(){ drawer.classList.add('show'); renderCart(); }
+    function closeCart(e){ if(e && e.target!==drawer){} drawer.classList.remove('show'); }
+
+    function addToCart(id, size){
+      const p = PRODUCTS.find(p=>p.id===id); if(!p) return;
+      const item = CART.find(i=>i.id===id && i.size===size);
+      if(item) item.qty++;
+      else CART.push({id, name:p.name, price:p.price, img:p.img, size:size||null, qty:1});
+      cartCount.textContent = CART.reduce((s,i)=>s+i.qty,0);
+      openCart();
+    }
+    function quickAdd(id){
+      const p = PRODUCTS.find(p=>p.id===id); const size = (p.sizes||[])[0]||null; addToCart(id, size);
+    }
+    function removeFromCart(idx){ CART.splice(idx,1); renderCart(); cartCount.textContent = CART.reduce((s,i)=>s+i.qty,0); }
+    function changeQty(idx, d){ CART[idx].qty = Math.max(1, CART[idx].qty + d); renderCart(); cartCount.textContent = CART.reduce((s,i)=>s+i.qty,0); }
+
+    function renderCart(){
+      if(CART.length===0){ cartItems.innerHTML=''; cartEmpty.style.display='block'; cartTotal.textContent=dinar(0); return; }
+      cartEmpty.style.display='none';
+      cartItems.innerHTML = CART.map((it,idx)=>`
+        <div class="card panel" style="display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center">
+          <img src="${it.img}" style="width:72px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"/>
+          <div>
+            <b>${it.name}</b>
+            <div class="muted">${it.size?('المقاس: '+it.size):''}</div>
+            <div>${dinar(it.price)}</div>
+          </div>
+          <div style="display:grid;gap:6px;justify-items:end">
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="btn" onclick="changeQty(${idx},-1)">−</button>
+              <span class="pill">${it.qty}</span>
+              <button class="btn" onclick="changeQty(${idx},1)">+</button>
+            </div>
+            <button class="btn" onclick="removeFromCart(${idx})">حذف</button>
+          </div>
+        </div>
+      `).join('');
+      const total = CART.reduce((s,i)=>s+i.price*i.qty,0);
+      cartTotal.textContent = dinar(total);
+    }
+
+    // ---------- Checkout ----------
+    const chk = document.getElementById('checkout');
+    const chkList = document.getElementById('chkList');
+    const chkTotal = document.getElementById('chkTotal');
+
+    function goCheckout(){ if(CART.length===0) return alert('السلة فارغة'); chk.classList.add('show'); renderCheckout(); }
+    function closeCheckout(){ chk.classList.remove('show'); }
+
+    function renderCheckout(){
+      chkList.innerHTML = CART.map(it=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0">
+          <span>${it.name}${it.size?(' — '+it.size):''} × ${it.qty}</span>
+          <b>${dinar(it.price*it.qty)}</b>
+        </div>
+      `).join('');
+      const total = CART.reduce((s,i)=>s+i.price*i.qty,0);
+      chkTotal.textContent = dinar(total);
+    }
+
+    function placeOrder(){
+      const name = document.getElementById('cName').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+      const city = document.getElementById('cCity').value.trim();
+      const address = document.getElementById('cAddress').value.trim();
+      const notes = document.getElementById('cNotes').value.trim();
+      const payment = document.getElementById('cPayment').value;
+      if(!name || !phone || !city || !address) return alert('يرجى ملء الحقول الأساسية: الاسم، الهاتف، المدينة، العنوان');
+
+      const order = {
+        id: 'ORD-' + Math.random().toString(36).slice(2,8).toUpperCase(),
+        at: new Date().toISOString(),
+        items: CART.map(i=>({name:i.name,size:i.size,qty:i.qty,price:i.price})),
+        total: CART.reduce((s,i)=>s+i.price*i.qty,0),
+        customer: {name, phone, city, address, notes, payment},
+        status: 'جديد'
+      };
+      ORDERS.unshift(order); set(KEYS.orders, ORDERS);
+      CART = []; cartCount.textContent = 0; closeCheckout(); closeCart();
+      alert('تم إرسال طلبك بنجاح! رقم الطلب: '+order.id+'\nسنتواصل معك لتأكيد الطلب.');
+      renderOrdersAdmin();
+    }
+
+    // ---------- Admin (simple password gate) ----------
+    const ADMIN_PASS = 'lolia2025'; // غيّره كما تشاء
+    const adminPanel = document.getElementById('adminPanel');
+    const btnAdmin = document.getElementById('btnAdmin');
+    const btnLogout = document.getElementById('btnLogout');
+    const tabAdd = document.getElementById('adminTabAdd');
+    const tabProducts = document.getElementById('adminTabProducts');
+    const tabOrders = document.getElementById('adminTabOrders');
+
+    btnAdmin.addEventListener('click', ()=>{
+      if(get(KEYS.adminAuthed)) return showAdmin();
+      const p = prompt('أدخل كلمة مرور الإدارة');
+      if(p===ADMIN_PASS){ localStorage.setItem(KEYS.adminAuthed,'1'); showAdmin(); }
+      else alert('كلمة مرور غير صحيحة');
+    });
+    btnLogout.addEventListener('click', ()=>{ localStorage.removeItem(KEYS.adminAuthed); hideAdmin(); });
+
+    function showAdmin(){ adminPanel.classList.remove('hidden'); window.location.hash = '#admin'; switchTab('add'); renderAdminProducts(); renderOrdersAdmin(); }
+    function hideAdmin(){ adminPanel.classList.add('hidden'); window.location.hash = '#catalog'; }
+
+    tabAdd.onclick = ()=>switchTab('add');
+    tabProducts.onclick = ()=>{switchTab('products'); renderAdminProducts();};
+    tabOrders.onclick = ()=>{switchTab('orders'); renderOrdersAdmin();};
+
+    function switchTab(which){
+      document.getElementById('adminAdd').classList.toggle('hidden', which!=='add');
+      document.getElementById('adminProducts').classList.toggle('hidden', which!=='products');
+      document.getElementById('adminOrders').classList.toggle('hidden', which!=='orders');
+    }
+
+    // ---------- Add Product ----------
+    const pImage = document.getElementById('pImage');
+    const pPreview = document.getElementById('pPreview');
+    let imageData = '';
+
+    pImage.addEventListener('change', async ev=>{
+      const file = ev.target.files?.[0]; if(!file) return;
+      const url = await fileToDataURL(file);
+      imageData = url; pPreview.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover"/>`;
+    });
+
+    function fileToDataURL(file){
+      return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+    }
+
+    function saveProduct(){
+      const name = document.getElementById('pName').value.trim();
+      const price = +document.getElementById('pPrice').value;
+      const cat = document.getElementById('pCategory').value.trim();
+      const colors = document.getElementById('pColors').value.split(',').map(s=>s.trim()).filter(Boolean);
+      const sizes = Array.from(document.querySelectorAll('.sizeOpt:checked')).map(i=>i.value);
+      const desc = document.getElementById('pDesc').value.trim();
+      const img = imageData || (ACTIVE_PRODUCT?.img) || '';
+      if(!name||!price||!cat||!img) return alert('يرجى إدخال الاسم، السعر، الفئة، والصورة');
+      const product = {id: crypto.randomUUID(), name, price, cat, colors, sizes, desc, img};
+      PRODUCTS.unshift(product); set(KEYS.products, PRODUCTS);
+      alert('تم حفظ المنتج'); resetAddForm(); refreshFilters(); renderCatalog(); renderAdminProducts();
+    }
+
+    function resetAddForm(){
+      ['pName','pPrice','pCategory','pColors','pDesc'].forEach(id=>document.getElementById(id).value='');
+      document.querySelectorAll('.sizeOpt').forEach(cb=>cb.checked=false);
+      imageData=''; pPreview.textContent='لا توجد صورة';
+    }
+
+    // ---------- Admin Products Table ----------
+    function renderAdminProducts(){
+      const el = document.getElementById('adminProductsTable');
+      if(!PRODUCTS.length){ el.innerHTML = '<p class="muted">لا توجد منتجات.</p>'; return; }
+      el.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>الصورة</th><th>الاسم</th><th>الفئة</th><th>السعر</th><th>مقاسات</th><th>ألوان</th><th>إجراءات</th></tr>
+          </thead>
+          <tbody>
+            ${PRODUCTS.map(p=>`
+              <tr>
+                <td><img src="${p.img}" style="width:54px;height:68px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"/></td>
+                <td>${p.name}</td>
+                <td>${p.cat}</td>
+                <td>${dinar(p.price)}</td>
+                <td>${(p.sizes||[]).join('، ')}</td>
+                <td>${(p.colors||[]).join('، ')}</td>
+                <td>
+                  <button class="btn" onclick='editProduct("${p.id}")'>تعديل</button>
+                  <button class="btn" onclick='deleteProduct("${p.id}")'>حذف</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function editProduct(id){
+      const p = PRODUCTS.find(p=>p.id===id); if(!p) return;
+      switchTab('add');
+      document.getElementById('pName').value = p.name;
+      document.getElementById('pPrice').value = p.price;
+      document.getElementById('pCategory').value = p.cat;
+      document.getElementById('pColors').value = (p.colors||[]).join(', ');
+      document.getElementById('pDesc').value = p.desc||'';
+      document.querySelectorAll('.sizeOpt').forEach(cb=>cb.checked=(p.sizes||[]).includes(cb.value));
+      imageData = p.img; pPreview.innerHTML = `<img src="${p.img}" style="width:100%;height:100%;object-fit:cover"/>`;
+      // On save, create new product (simple). For real edit, remove old then add new
+      deleteProduct(id, false);
+    }
+
+    function deleteProduct(id, confirmAsk=true){
+      if(confirmAsk && !confirm('حذف المنتج؟')) return;
+      PRODUCTS = PRODUCTS.filter(p=>p.id!==id); set(KEYS.products, PRODUCTS); refreshFilters(); renderCatalog(); renderAdminProducts();
+    }
+
+    // ---------- Orders Admin ----------
+    function renderOrdersAdmin(){
+      const el = document.getElementById('ordersTable');
+      if(!ORDERS.length){ el.innerHTML = '<p class="muted">لا توجد طلبات بعد.</p>'; return; }
+      el.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>الهاتف</th><th>المدينة</th><th>المجموع</th><th>الحالة</th><th>محتوى الطلب</th><th>إجراءات</th></tr>
+          </thead>
+          <tbody>
+            ${ORDERS.map((o,i)=>{
+              const d = new Date(o.at); const dt = d.toLocaleString('ar-DZ');
+              return `
+                <tr>
+                  <td>${o.id}</td>
+                  <td>${dt}</td>
+                  <td>${o.customer.name}</td>
+                  <td>${o.customer.phone}</td>
+                  <td>${o.customer.city}</td>
+                  <td><b>${dinar(o.total)}</b></td>
+                  <td>
+                    <select onchange='updateOrderStatus(${i}, this.value)'>
+                      ${['جديد','قيد المعالجة','تم التسليم','ملغي'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
+                    </select>
+                  </td>
+                  <td>${o.items.map(it=>`${it.name}${it.size?(' ('+it.size+')'):''}×${it.qty}`).join('، ')}</td>
+                  <td>
+                    <button class='btn' onclick='deleteOrder(${i})'>حذف</button>
+                  </td>
+                </tr>`
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function updateOrderStatus(idx, status){ ORDERS[idx].status = status; set(KEYS.orders, ORDERS); }
+    function deleteOrder(idx){ if(!confirm('حذف الطلب؟')) return; ORDERS.splice(idx,1); set(KEYS.orders, ORDERS); renderOrdersAdmin(); }
+
+    function exportOrdersCSV(){
+      if(!ORDERS.length) return alert('لا توجد طلبات');
+      const rows = [
+        ['id','date','name','phone','city','address','payment','total','status','items'],
+        ...ORDERS.map(o=>[
+          o.id,
+          new Date(o.at).toLocaleString('ar-DZ'),
+          o.customer.name,
+          o.customer.phone,
+          o.customer.city,
+          o.customer.address,
+          o.customer.payment,
+          o.total,
+          o.status,
+          o.items.map(i=>`${i.name}${i.size?('('+i.size+')'):''}x${i.qty}`).join(' | '),
+        ])
+      ];
+      const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='lolia_orders.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function clearOrdersConfirm(){ if(confirm('حذف جميع الطلبات؟')){ ORDERS=[]; set(KEYS.orders, ORDERS); renderOrdersAdmin(); } }
+
+    // ---------- Events ----------
+    document.getElementById('btnCart').onclick = openCart;
+    document.getElementById('clearSearch').onclick = ()=>{ searchInput.value=''; renderCatalog(); };
+    searchInput.addEventListener('input', renderCatalog);
+    sortSelect.addEventListener('change', renderCatalog);
+    filterCategory.addEventListener('change', renderCatalog);
+    filterSize.addEventListener('change', renderCatalog);
+    filterColor.addEventListener('input', renderCatalog);
+
+    // ---------- Init ----------
+    refreshFilters(); renderCatalog();
+  </script></body>
+</html>
